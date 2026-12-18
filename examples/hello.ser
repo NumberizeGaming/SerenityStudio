@@ -1,0 +1,15 @@
+# Hello! Press Run (or F5) to try this app.
+window("Hello", 360, 240)
+var clicks = 0
+
+on draw
+    clear(rgb(232, 245, 238))
+    text(20, 20, "Hello from Serenity!", teal, 2)
+    text(20, 80, "You clicked " + clicks + " times.", black)
+    text(20, 200, "Click anywhere.", gray)
+end
+
+on click(x, y)
+    clicks = clicks + 1
+    beep(440 + clicks * 20, 80)
+end

@@ -1,0 +1,29 @@
+# A ball that bounces off the edges.
+window("Bouncing Ball", 480, 320)
+var x = 100
+var y = 60
+var dx = 4
+var dy = 3
+var r = 18
+var bounces = 0
+
+on tick
+    x = x + dx
+    y = y + dy
+    if x < r or x > width() - r then
+        dx = -dx
+        bounces = bounces + 1
+        beep(600, 30)
+    end
+    if y < r or y > height() - r then
+        dy = -dy
+        bounces = bounces + 1
+        beep(500, 30)
+    end
+end
+
+on draw
+    clear(navy)
+    circle(x, y, r, orange)
+    text(10, 10, "Bounces: " + bounces, white)
+end

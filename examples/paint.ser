@@ -1,0 +1,45 @@
+# Draw with the mouse. Pick a colour at the top.
+window("Paint", 500, 360)
+var colours = [black, red, orange, yellow, green, blue, purple, pink, white]
+var colour = black
+var lastx = -1
+var lasty = -1
+
+func palette()
+    rect(0, 0, width(), 46, rgb(240, 240, 240))
+    for i = 0 to len(colours) - 1
+        rect(10 + i * 34, 10, 28, 28, colours[i])
+        box(10 + i * 34, 10, 28, 28, gray)
+    end
+    box(7 + find(colours, colour) * 34, 7, 34, 34, black)
+end
+
+on start
+    clear(white)
+    palette()
+end
+
+on click(x, y)
+    if y < 46 then
+        var i = int((x - 10) / 34)
+        if i >= 0 and i < len(colours) then colour = colours[i] end
+        palette()
+    else
+        lastx = x
+        lasty = y
+        circle(x, y, 2, colour)
+    end
+end
+
+on move(x, y)
+    if mousedown() and lasty >= 46 and y >= 46 then
+        line(lastx, lasty, x, y, colour)
+        circle(x, y, 2, colour)
+        lastx = x
+        lasty = y
+    end
+end
+
+on release(x, y)
+    lasty = -1
+end

@@ -1,0 +1,24 @@
+# A clock with hands, using sin() and cos().
+window("Clock", 300, 320)
+
+func hand(angle, length, colour)
+    line(150, 150, 150 + sin(angle) * length, 150 - cos(angle) * length, colour)
+end
+
+func two(n)
+    return slice("0" + n, -2)
+end
+
+on draw
+    clear(white)
+    circle(150, 150, 120, rgb(230, 240, 235))
+    ring(150, 150, 120, darkgray)
+    for i = 0 to 11
+        circle(150 + sin(i * 30) * 105, 150 - cos(i * 30) * 105, 4, darkgray)
+    end
+    hand(hour() % 12 * 30 + minute() / 2, 60, black)
+    hand(minute() * 6, 90, black)
+    hand(second() * 6, 100, red)
+    var t = hour() + ":" + two(minute()) + ":" + two(second())
+    text(150 - textwidth(t) / 2, 285, t, black)
+end

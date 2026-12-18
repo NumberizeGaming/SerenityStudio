@@ -1,0 +1,75 @@
+# Snake: arrow keys to steer, eat the red squares.
+window("Snake", 400, 400)
+var size = 20
+var snake = []
+var dir = "right"
+var food = [0, 0]
+var score = 0
+var alive = true
+var wait = 0
+
+func place_food()
+    food = [random(0, 19), random(0, 19)]
+end
+
+func reset()
+    snake = [[5, 10], [4, 10], [3, 10]]
+    dir = "right"
+    score = 0
+    alive = true
+    place_food()
+end
+
+on start
+    reset()
+end
+
+on key(k)
+    if k == "up" and dir != "down" then dir = "up" end
+    if k == "down" and dir != "up" then dir = "down" end
+    if k == "left" and dir != "right" then dir = "left" end
+    if k == "right" and dir != "left" then dir = "right" end
+    if k == "space" and not alive then reset() end
+end
+
+on tick
+    wait = wait + 1
+    if wait < 4 or not alive then return end
+    wait = 0
+    var x = snake[0][0]
+    var y = snake[0][1]
+    if dir == "up" then y = y - 1 elif dir == "down" then y = y + 1 elif dir == "left" then x = x - 1 else x = x + 1 end
+    if x < 0 or y < 0 or x > 19 or y > 19 then
+        alive = false
+        beep(150, 300)
+        return
+    end
+    for part in snake
+        if part[0] == x and part[1] == y then
+            alive = false
+            beep(150, 300)
+            return
+        end
+    end
+    insert(snake, 0, [x, y])
+    if x == food[0] and y == food[1] then
+        score = score + 1
+        beep(880, 60)
+        place_food()
+    else
+        pop(snake)
+    end
+end
+
+on draw
+    clear(rgb(20, 30, 24))
+    rect(food[0] * size + 3, food[1] * size + 3, size - 6, size - 6, red)
+    for part in snake
+        rect(part[0] * size + 1, part[1] * size + 1, size - 2, size - 2, lime)
+    end
+    text(8, 8, "Score: " + score, white)
+    if not alive then
+        text(110, 170, "Game over!", yellow, 2)
+        text(100, 215, "Press space to play again", white)
+    end
+end
