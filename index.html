@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serenity Studio: the Serenity language, line by line</title>
+<meta name="description" content="Serenity is the small, friendly language of Serenity Studio. This page explains what every kind of line of code does, with examples.">
+<style>
+  :root { --bg:#f6f8fb; --card:#fff; --ink:#1e2433; --muted:#5d667c; --line:#dfe4ee; --teal:#00897b; --teal2:#e0f2f1; --plum:#6a3fb5; --code:#161a26; --codeink:#e6e9f2; --kw:#ff9bd0; --fn:#7fdcf0; --str:#ffd479; --num:#a5e07f; --cm:#7d86a3; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:16px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  a { color:var(--plum); }
+  code, pre, .mono { font-family:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",Menlo,monospace; }
+  code { background:var(--teal2); color:#00574d; padding:1px 5px; border-radius:5px; font-size:.92em; }
+  pre { background:var(--code); color:var(--codeink); padding:14px 16px; border-radius:12px; overflow:auto; font-size:14px; line-height:1.55; margin:12px 0; }
+  pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+  .kw { color:var(--kw); } .fn { color:var(--fn); } .st { color:var(--str); } .nm { color:var(--num); } .cm { color:var(--cm); }
+  header.hero { background:linear-gradient(135deg,#0f2b3a,#1a5b63 55%,#3b2c7a); color:#fff; padding:56px 24px 48px; text-align:center; }
+  header.hero h1 { margin:0 0 6px; font-size:2.6rem; letter-spacing:-.5px; }
+  header.hero p { margin:6px auto; max-width:700px; color:#d7e8ef; font-size:1.12rem; }
+  header.hero .btns { margin-top:20px; }
+  header.hero .btns a { display:inline-block; margin:4px; padding:10px 20px; border-radius:999px; background:#fff; color:#0f2b3a; text-decoration:none; font-weight:600; }
+  header.hero .btns a.alt { background:transparent; color:#fff; border:1px solid #ffffff80; }
+  .layout { display:flex; max-width:1180px; margin:0 auto; gap:32px; padding:24px; align-items:flex-start; }
+  nav.side { position:sticky; top:12px; width:230px; flex:none; max-height:calc(100vh - 24px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:14px; }
+  nav.side input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; margin-bottom:10px; }
+  nav.side a { display:block; padding:3px 6px; color:var(--ink); text-decoration:none; border-radius:6px; }
+  nav.side a:hover { background:var(--teal2); }
+  nav.side .grp { margin:10px 0 2px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  main { min-width:0; flex:1; }
+  section { margin-bottom:44px; }
+  section > h2 { font-size:1.7rem; margin:0 0 4px; padding-bottom:6px; border-bottom:2px solid var(--teal); }
+  section > .lead { color:var(--muted); margin:8px 0 16px; }
+  .entry { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:14px 0; }
+  .entry h3 { margin:0 0 4px; font-size:1.15rem; }
+  .entry h3 .sig { font-family:ui-monospace,Consolas,monospace; color:var(--teal); }
+  .entry p { margin:8px 0; }
+  .entry ul { margin:6px 0 6px 20px; padding:0; }
+  .note { background:#fff8e1; border:1px solid #ffe08a; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .tip { background:var(--teal2); border:1px solid #a7d8d2; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  table { border-collapse:collapse; width:100%; background:var(--card); border-radius:10px; overflow:hidden; font-size:15px; }
+  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef2f8; }
+  .sw { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px; border:1px solid #0003; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin:16px 0; }
+  .shots img { width:100%; border-radius:12px; border:1px solid var(--line); }
+  footer { text-align:center; color:var(--muted); padding:30px 20px 50px; font-size:14px; }
+  .hide { display:none; }
+  @media (max-width:860px) { .layout { display:block; padding:14px; } nav.side { position:static; width:auto; max-height:none; margin-bottom:20px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Serenity Studio</h1>
+  <p>Make apps for HorizonOS in <b>Serenity</b>, a small, friendly language. This page explains what every kind of line you can write does, one by one.</p>
+  <div class="btns">
+    <a href="#start">Start here</a>
+    <a class="alt" href="https://github.com/NumberizeGaming/SerenityStudio/releases/latest">Get Serenity Studio for Windows</a>
+    <a class="alt" href="https://github.com/NumberizeGaming/SerenityStudio">Source</a>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav class="side" id="side">
+  <input id="q" type="search" placeholder="Find a word, like text or rect" aria-label="Search this page">
+  <div class="grp">Basics</div>
+  <a href="#start">What a program looks like</a>
+  <a href="#values">Values</a>
+  <a href="#vars">Variables</a>
+  <a href="#ops">Operators</a>
+  <div class="grp">Flow</div>
+  <a href="#if">if / elif / else</a>
+  <a href="#loops">Loops</a>
+  <a href="#funcs">Funcs</a>
+  <a href="#events">Events</a>
+  <div class="grp">Built-in funcs</div>
+  <a href="#window">The window</a>
+  <a href="#draw">Drawing</a>
+  <a href="#colours">Colours</a>
+  <a href="#maths">Maths</a>
+  <a href="#text">Text</a>
+  <a href="#lists">Lists</a>
+  <a href="#time">Time and input</a>
+  <a href="#saving">Saving and misc</a>
+  <div class="grp">More</div>
+  <a href="#errors">Errors and limits</a>
+  <a href="#examples">Examples</a>
+  <a href="#studio">Using the Studio</a>
+</nav>
+
+<main>
+
+<section id="start">
+  <h2>What a program looks like</h2>
+  <p class="lead">A Serenity program makes a window, keeps some variables, and reacts to events: the clock ticking, a click, a key. Here is a whole app:</p>
+<pre><code><span class="cm"># Hello! A window that counts your clicks.</span>
+<span class="fn">window</span>(<span class="st">"Hello"</span>, <span class="nm">360</span>, <span class="nm">240</span>)
+<span class="kw">var</span> clicks = <span class="nm">0</span>
+
+<span class="kw">on</span> draw
+    <span class="fn">clear</span>(<span class="fn">rgb</span>(<span class="nm">232</span>, <span class="nm">245</span>, <span class="nm">238</span>))
+    <span class="fn">text</span>(<span class="nm">20</span>, <span class="nm">20</span>, <span class="st">"Hello from Serenity!"</span>, teal, <span class="nm">2</span>)
+    <span class="fn">text</span>(<span class="nm">20</span>, <span class="nm">80</span>, <span class="st">"You clicked "</span> + clicks + <span class="st">" times."</span>, black)
+<span class="kw">end</span>
+
+<span class="kw">on</span> click(x, y)
+    clicks = clicks + <span class="nm">1</span>
+    <span class="fn">beep</span>(<span class="nm">440</span> + clicks * <span class="nm">20</span>, <span class="nm">80</span>)
+<span class="kw">end</span></code></pre>
+  <div class="entry">
+    <h3>Line by line</h3>
+    <ul>
+      <li><code># Hello! ...</code>: a <b>note</b>. Everything after <code>#</code> on that line is ignored. Notes are for people.</li>
+      <li><code>window("Hello", 360, 240)</code>: makes the window. The title is "Hello" and the drawing area is 360 pixels wide and 240 tall. This line runs once, when the app opens.</li>
+      <li><code>var clicks = 0</code>: makes a variable called <code>clicks</code> and puts 0 in it. Variables made at the top of the program are remembered for as long as the app runs.</li>
+      <li><code>on draw ... end</code>: an <b>event</b>. Serenity calls it after every other event, so this is the place to paint the window.</li>
+      <li><code>clear(rgb(232, 245, 238))</code>: fills the whole window with a soft green. <code>rgb</code> makes a colour from red, green and blue.</li>
+      <li><code>text(20, 20, "Hello...", teal, 2)</code>: writes text with its top-left corner at x=20, y=20, in teal, at double size.</li>
+      <li><code>"You clicked " + clicks + " times."</code>: <code>+</code> joins text, and turns the number into text for you.</li>
+      <li><code>on click(x, y) ... end</code>: runs when the mouse button goes down. <code>x</code> and <code>y</code> are where you clicked.</li>
+      <li><code>clicks = clicks + 1</code>: changes the variable. Serenity then calls <code>on draw</code> again, so the new number shows.</li>
+      <li><code>beep(440 + clicks * 20, 80)</code>: a beep of 440 Hz plus 20 Hz per click, 80 milliseconds long. It gets higher as you click.</li>
+    </ul>
+  </div>
+  <div class="tip"><b>The rules, in short:</b> a statement goes on its own line. Blocks (<code>on</code>, <code>func</code>, <code>if</code>, <code>while</code>, <code>repeat</code>, <code>for</code>) end with <code>end</code>. Indenting is for your eyes only; Serenity doesn't need it, but Studio adds it for you when you press Enter. Names are case-sensitive and can use letters, digits and <code>_</code> (not starting with a digit).</div>
+</section>
+
+<section id="values">
+  <h2>Values</h2>
+  <p class="lead">Everything in Serenity is one of six kinds of value.</p>
+  <table>
+    <tr><th>Kind</th><th>Looks like</th><th>Details</th></tr>
+    <tr><td>number</td><td><code>42</code>, <code>3.14</code>, <code>-7</code></td><td>All numbers are decimal numbers (no separate whole numbers). When shown as text, up to 6 digits after the point are kept and trailing zeros are dropped, so <code>0.5 + 0.25</code> shows as <code>0.75</code> and <code>4.0</code> shows as <code>4</code>.</td></tr>
+    <tr><td>true / false</td><td><code>true</code>, <code>false</code>, <code>3 &lt; 5</code></td><td>The answer to a comparison. Shown as <code>true</code> or <code>false</code>.</td></tr>
+    <tr><td>text</td><td><code>"Sky"</code></td><td>Any characters in double quotes. <code>len("Sky")</code> is 3. Inside the quotes, <code>\n</code> is a line break, <code>\t</code> is a tab, and a backslash before any other character (like <code>\"</code> or <code>\\</code>) gives that character itself, so you can put a quote inside text. Text can be added, repeated and indexed (see <a href="#ops">Operators</a>).</td></tr>
+    <tr><td>list</td><td><code>[1, "two", [3]]</code></td><td>An ordered collection that can hold any values, including other lists. Starts counting at 0. Shown as <code>[1, "two", [3]]</code>.</td></tr>
+    <tr><td>func</td><td><code>add</code> (a func you made)</td><td>A func is a value too. Shown as <code>&lt;func&gt;</code>.</td></tr>
+    <tr><td>nothing</td><td><code>nil</code></td><td>"No value". Variables you haven't filled in inside a func start as <code>nil</code>, <code>pop()</code> of an empty list gives it, and <code>num("abc")</code> gives it.</td></tr>
+  </table>
+  <div class="entry">
+    <h3>What counts as "yes" in an <span class="sig">if</span> or <span class="sig">while</span></h3>
+    <ul>
+      <li><code>nil</code>, <code>false</code>, <code>0</code> and empty text <code>""</code> count as <b>no</b>.</li>
+      <li>Every other number, any text with something in it, every list (even empty) and every func count as <b>yes</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="vars">
+  <h2>Variables</h2>
+  <div class="entry">
+    <h3><span class="sig">var name = value</span> &mdash; make a variable</h3>
+    <p>Creates the variable and gives it a first value. You must do this before using the name; using a name you haven't made gives the error <i>I don't know what 'x' is (make it first with var)</i>.</p>
+<pre><code><span class="kw">var</span> score = <span class="nm">0</span>
+<span class="kw">var</span> name = <span class="st">"Sky"</span>
+<span class="kw">var</span> items = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>]
+<span class="kw">var</span> big = <span class="nm">2</span> * <span class="nm">21</span>          <span class="cm"># any expression works</span></code></pre>
+    <ul>
+      <li>At the top of the program, the variable is <b>global</b>: every event and every func can read and change it, and it lives as long as the app runs.</li>
+      <li>Inside a <code>func</code> (or an event), <code>var</code> makes a <b>local</b> variable that disappears when the func ends. Funcs' inputs are locals too.</li>
+    </ul>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">name = value</span> &mdash; change a variable</h3>
+    <p>Replaces what the variable holds. It works on any variable you have already made, of any kind: you can put text into a variable that held a number.</p>
+<pre><code>score = score + <span class="nm">1</span>
+name = <span class="st">"Dawn"</span></code></pre>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">list[position] = value</span> &mdash; change an item</h3>
+    <p>Replaces one item of a list. Position 0 is the first item; a negative position counts from the end, so <code>-1</code> is the last. A position outside the list is an error. Only lists can be changed this way; text can't.</p>
+<pre><code><span class="kw">var</span> grid = <span class="fn">list</span>(<span class="nm">9</span>, <span class="nm">0</span>)     <span class="cm"># nine zeros</span>
+grid[<span class="nm">4</span>] = <span class="nm">1</span>                <span class="cm"># the middle one</span>
+grid[-<span class="nm">1</span>] = <span class="nm">2</span>               <span class="cm"># the last one</span></code></pre>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">list[position]</span> and <span class="sig">text[position]</span> &mdash; read an item</h3>
+    <p>Gives the item at that position. On text it gives a one-letter text, so <code>"Sky"[0]</code> is <code>"S"</code>. Negative positions count from the end. A fractional position is rounded down.</p>
+  </div>
+</section>
+
+<section id="ops">
+  <h2>Operators</h2>
+  <p class="lead">Combine values into new values. Higher in the table is worked out first; use ( ) to choose your own order.</p>
+  <table>
+    <tr><th>Operator</th><th>On numbers</th><th>On other things</th></tr>
+    <tr><td><code>-x</code></td><td>Makes it negative.</td><td>Error for anything but numbers.</td></tr>
+    <tr><td><code>*</code> <code>/</code> <code>%</code></td><td><code>*</code> multiplies. <code>/</code> divides (dividing by 0 is an error: <i>I can't divide by zero</i>). <code>%</code> is the remainder: <code>7 % 3</code> is 1, and <code>-1 % 3</code> is 2 (it never goes negative when the right side is positive), handy for wrapping around.</td><td><code>"ab" * 3</code> is <code>"ababab"</code>: text times a number repeats it (a negative count gives empty text; the result may not exceed 16 million characters).</td></tr>
+    <tr><td><code>+</code> <code>-</code></td><td><code>+</code> adds, <code>-</code> subtracts.</td><td><code>+</code> with text on either side <b>joins</b> them, turning the other side into text (<code>"Score: " + 5</code> is <code>"Score: 5"</code>, and <code>"a" + [1,2]</code> is <code>a[1, 2]</code>). <code>+</code> on two lists makes one new, longer list. <code>-</code> only works on numbers.</td></tr>
+    <tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>Compare sizes. Gives true or false.</td><td>Two texts compare in alphabetical order by character code, so capital letters come before small ones (<code>"Z" &lt; "a"</code> is true). Mixing kinds is an error.</td></tr>
+    <tr><td><code>==</code> <code>!=</code></td><td>Equal / not equal.</td><td>Values of different kinds are never equal (<code>1 == "1"</code> is false). Texts are equal when they have the same characters. Two lists are equal only when they are the <i>same list</i>, not just similar contents. <code>nil == nil</code> is true.</td></tr>
+    <tr><td><code>not</code></td><td colspan="2">Turns yes into no and no into yes (using the rule in <a href="#values">Values</a>). Always gives true or false.</td></tr>
+    <tr><td><code>and</code></td><td colspan="2">True when both sides are yes. If the left side is no, the right side isn't even looked at, so <code>i &lt; len(list) and list[i] == 3</code> is safe.</td></tr>
+    <tr><td><code>or</code></td><td colspan="2">True when either side is yes. If the left side is yes, the right side isn't looked at.</td></tr>
+  </table>
+</section>
+
+<section id="if">
+  <h2>if, elif, else</h2>
+  <div class="entry">
+    <h3><span class="sig">if condition then ... end</span></h3>
+    <p>Runs the lines inside only when the condition is yes. The word <code>then</code> is optional but makes it easier to read.</p>
+<pre><code><span class="kw">if</span> score &gt; <span class="nm">10</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="st">"High score!"</span>)
+<span class="kw">end</span></code></pre>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">elif</span> and <span class="sig">else</span></h3>
+    <p>Add as many <code>elif</code> (else if) branches as you like, and at most one <code>else</code> at the end. Serenity checks from the top and runs <b>only the first</b> branch that is yes; <code>else</code> runs when none was.</p>
+<pre><code><span class="kw">if</span> x &gt; <span class="nm">10</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="st">"big"</span>)
+<span class="kw">elif</span> x &gt; <span class="nm">5</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="st">"medium"</span>)
+<span class="kw">else</span>
+    <span class="fn">print</span>(<span class="st">"small"</span>)
+<span class="kw">end</span></code></pre>
+  </div>
+</section>
+
+<section id="loops">
+  <h2>Loops</h2>
+  <div class="entry">
+    <h3><span class="sig">while condition ... end</span></h3>
+    <p>Checks the condition; if it is yes, runs the lines inside, then checks again. Stops as soon as the condition is no. (You may write <code>do</code> after the condition.)</p>
+<pre><code><span class="kw">var</span> x = <span class="nm">1</span>
+<span class="kw">while</span> x &lt; <span class="nm">100</span>
+    x = x * <span class="nm">2</span>
+<span class="kw">end</span>                     <span class="cm"># x is now 128</span></code></pre>
+    <div class="note">A loop that never stops is caught: after about 4 seconds, or 40 million statements, in one go, Serenity stops the app and reports <i>this is taking too long</i> with the line number.</div>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">repeat n times ... end</span></h3>
+    <p>Runs the lines inside <code>n</code> times. <code>n</code> must be a number (0 or less runs nothing, and a fractional number rounds up: 2.5 runs 3 times). The word <code>times</code> is optional.</p>
+<pre><code><span class="kw">repeat</span> <span class="nm">5</span> <span class="kw">times</span>
+    <span class="fn">beep</span>(<span class="fn">random</span>(<span class="nm">200</span>, <span class="nm">800</span>), <span class="nm">50</span>)
+<span class="kw">end</span></code></pre>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">for i = a to b ... end</span> &nbsp; (and <span class="sig">step</span>)</h3>
+    <p>Counts. The variable <code>i</code> becomes <code>a</code>, then <code>a + 1</code>, and so on, up to and <b>including</b> <code>b</code>. <code>i</code> is made for you (no <code>var</code>). Add <code>step n</code> to count by something other than 1; a negative step counts down (then it runs while <code>i &gt;= b</code>). A step of 0 is an error.</p>
+<pre><code><span class="kw">for</span> i = <span class="nm">1</span> <span class="kw">to</span> <span class="nm">10</span>              <span class="cm"># 1, 2, 3 ... 10</span>
+    <span class="fn">print</span>(i)
+<span class="kw">end</span>
+<span class="kw">for</span> i = <span class="nm">0</span> <span class="kw">to</span> <span class="nm">20</span> <span class="kw">step</span> <span class="nm">5</span>      <span class="cm"># 0, 5, 10, 15, 20</span>
+    <span class="fn">print</span>(i)
+<span class="kw">end</span>
+<span class="kw">for</span> i = <span class="nm">3</span> <span class="kw">to</span> <span class="nm">1</span> <span class="kw">step</span> -<span class="nm">1</span>      <span class="cm"># 3, 2, 1</span>
+    <span class="fn">print</span>(i)
+<span class="kw">end</span></code></pre>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">for item in list ... end</span></h3>
+    <p>Goes through a list one item at a time, in order, putting each into <code>item</code>. On <b>text</b> it goes one letter at a time.</p>
+<pre><code><span class="kw">for</span> name <span class="kw">in</span> [<span class="st">"Sky"</span>, <span class="st">"Dawn"</span>, <span class="st">"Dusk"</span>]
+    <span class="fn">print</span>(<span class="st">"Hello, "</span> + name)
+<span class="kw">end</span>
+<span class="kw">for</span> ch <span class="kw">in</span> <span class="st">"abc"</span>
+    <span class="fn">print</span>(ch)                  <span class="cm"># a, then b, then c</span>
+<span class="kw">end</span></code></pre>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">break</span> and <span class="sig">continue</span></h3>
+    <ul>
+      <li><code>break</code> leaves the nearest loop right away.</li>
+      <li><code>continue</code> skips the rest of this round and goes on to the next one.</li>
+    </ul>
+    <p>Using either one outside a loop is an error.</p>
+<pre><code><span class="kw">for</span> i = <span class="nm">1</span> <span class="kw">to</span> <span class="nm">100</span>
+    <span class="kw">if</span> i % <span class="nm">2</span> == <span class="nm">0</span> <span class="kw">then</span> <span class="kw">continue</span> <span class="kw">end</span>     <span class="cm"># skip even numbers</span>
+    <span class="kw">if</span> i &gt; <span class="nm">9</span> <span class="kw">then</span> <span class="kw">break</span> <span class="kw">end</span>            <span class="cm"># stop after 9</span>
+    <span class="fn">print</span>(i)                         <span class="cm"># 1 3 5 7 9</span>
+<span class="kw">end</span></code></pre>
+  </div>
+</section>
+
+<section id="funcs">
+  <h2>Funcs</h2>
+  <p class="lead">A func is a named piece of code you can use again and again.</p>
+  <div class="entry">
+    <h3><span class="sig">func name(inputs) ... end</span></h3>
+    <p>Defines a func. Call it by writing its name with ( ) and the inputs. The number of inputs must match exactly: <i>this func takes 2 inputs, but got 1</i> otherwise.</p>
+<pre><code><span class="kw">func</span> add(a, b)
+    <span class="kw">return</span> a + b
+<span class="kw">end</span>
+
+<span class="fn">print</span>(add(<span class="nm">2</span>, <span class="nm">3</span>))     <span class="cm"># 5</span></code></pre>
+    <ul>
+      <li>You can call a func before the line that defines it; all funcs are known before the program runs.</li>
+      <li>A func can call itself (<b>recursion</b>), up to 200 calls deep.</li>
+      <li>Inputs and any <code>var</code> inside a func are <b>local</b>. Variables made at the top level are visible inside funcs and can be changed from there.</li>
+    </ul>
+  </div>
+  <div class="entry">
+    <h3><span class="sig">return value</span></h3>
+    <p>Leaves the func at once and hands the value back. A bare <code>return</code>, or reaching <code>end</code> without one, gives <code>nil</code>. Lists are handed back as the very same list, not a copy.</p>
+<pre><code><span class="kw">func</span> factorial(n)
+    <span class="kw">if</span> n &lt;= <span class="nm">1</span> <span class="kw">then</span> <span class="kw">return</span> <span class="nm">1</span> <span class="kw">end</span>
+    <span class="kw">return</span> n * factorial(n - <span class="nm">1</span>)
+<span class="kw">end</span></code></pre>
+  </div>
+</section>
+
+<section id="events">
+  <h2>Events</h2>
+  <p class="lead">Events are how your app reacts. Write <code>on name ... end</code> for the ones you care about; any you leave out are simply ignored. Variables you set in one event are still there in the next.</p>
+  <div class="entry"><h3><span class="sig">on start</span></h3><p>Runs once, when the app opens, after the top-level lines have run. Good for setting things up.</p></div>
+  <div class="entry"><h3><span class="sig">on tick</span></h3><p>Runs 30 times a second. Use it for anything that moves or counts time (animation, games, timers). Keep it quick: the longer it takes, the less smooth the app is.</p></div>
+  <div class="entry"><h3><span class="sig">on draw</span></h3><p>Runs after <b>every</b> event (tick, click, key and so on). Paint the whole window here, starting with <code>clear(...)</code>, so what's on screen always matches your variables. You may also draw inside other events; drawing is allowed anywhere, and the picture stays until you draw over it.</p></div>
+  <div class="entry"><h3><span class="sig">on click(x, y)</span></h3><p>The mouse button went down at pixel (x, y) inside the window. (0, 0) is the top-left corner; x grows to the right and y grows <b>downward</b>.</p></div>
+  <div class="entry"><h3><span class="sig">on release(x, y)</span></h3><p>The button came up again, and where.</p></div>
+  <div class="entry"><h3><span class="sig">on move(x, y)</span></h3><p>The mouse moved over the window. For drawing apps, combine with <code>mousedown()</code> to paint only while the button is held.</p></div>
+  <div class="entry">
+    <h3><span class="sig">on key(k)</span></h3>
+    <p>A key was pressed. <code>k</code> is text: the character itself for letters, digits and symbols (<code>"a"</code>, <code>"7"</code>, <code>"?"</code>), or a name for special keys.</p>
+    <table>
+      <tr><th>k is</th><th>Key</th></tr>
+      <tr><td><code>"space"</code></td><td>Space bar</td></tr>
+      <tr><td><code>"enter"</code></td><td>Enter</td></tr>
+      <tr><td><code>"backspace"</code></td><td>Backspace</td></tr>
+      <tr><td><code>"tab"</code></td><td>Tab</td></tr>
+      <tr><td><code>"esc"</code></td><td>Escape (in Serenity Studio, Esc stops the app)</td></tr>
+      <tr><td><code>"up"</code> <code>"down"</code> <code>"left"</code> <code>"right"</code></td><td>Arrow keys</td></tr>
+      <tr><td><code>"home"</code> <code>"end"</code></td><td>Home and End</td></tr>
+    </table>
+<pre><code><span class="kw">on</span> key(k)
+    <span class="kw">if</span> k == <span class="st">"left"</span> <span class="kw">then</span> x = x - <span class="nm">10</span> <span class="kw">end</span>
+    <span class="kw">if</span> k == <span class="st">"right"</span> <span class="kw">then</span> x = x + <span class="nm">10</span> <span class="kw">end</span>
+    <span class="kw">if</span> k == <span class="st">"space"</span> <span class="kw">then</span> <span class="fn">beep</span>(<span class="nm">800</span>, <span class="nm">60</span>) <span class="kw">end</span>
+<span class="kw">end</span></code></pre>
+  </div>
+  <div class="note">If an event takes longer than about 4 seconds, or an error happens inside it, the app stops and the error shows with the line number. In Studio the editor jumps to that line.</div>
+</section>
+
+<section id="window">
+  <h2>The window</h2>
+  <div class="entry" data-k="window title size canvas">
+    <h3><span class="sig">window(title)</span> &nbsp;<span class="sig">window(title, width, height)</span></h3>
+    <p>Sets the window's title and (optionally) the size of the drawing area in pixels. Usually the first line of the program. The size is kept between 40&times;30 and 1600&times;1200, and the title is cut to 63 characters. Changing the size clears the canvas to white. You can call it again later to resize.</p>
+<pre><code><span class="fn">window</span>(<span class="st">"My Game"</span>, <span class="nm">480</span>, <span class="nm">320</span>)</code></pre>
+  </div>
+  <div class="entry" data-k="width height size">
+    <h3><span class="sig">width()</span> and <span class="sig">height()</span></h3>
+    <p>Give the size of the drawing area in pixels, handy for bouncing off the edges or centering: <code>text(width() / 2, ...)</code>.</p>
+  </div>
+  <div class="entry" data-k="quit close exit">
+    <h3><span class="sig">quit()</span></h3>
+    <p>Closes the app.</p>
+  </div>
+</section>
+
+<section id="draw">
+  <h2>Drawing</h2>
+  <p class="lead">The canvas is a grid of pixels. (0, 0) is the top-left corner. Every <b>colour</b> is a number: write a name like <code>red</code>, or build one with <code>rgb(r, g, b)</code>. Anything you draw outside the window is simply cut off, never an error.</p>
+  <div class="entry" data-k="clear background fill">
+    <h3><span class="sig">clear()</span> &nbsp;<span class="sig">clear(colour)</span></h3>
+    <p>Paints the whole window in one colour. With no colour it paints white. Use it first in <code>on draw</code> so old pictures don't pile up.</p>
+  </div>
+  <div class="entry" data-k="rect box rectangle outline">
+    <h3><span class="sig">rect(x, y, w, h, colour)</span> &nbsp;and&nbsp; <span class="sig">box(x, y, w, h, colour)</span></h3>
+    <p><code>rect</code> draws a filled rectangle whose top-left corner is (x, y), <code>w</code> pixels wide and <code>h</code> tall. <code>box</code> draws only its 1-pixel outline, same arguments.</p>
+<pre><code><span class="fn">rect</span>(<span class="nm">10</span>, <span class="nm">10</span>, <span class="nm">100</span>, <span class="nm">50</span>, blue)    <span class="cm"># solid</span>
+<span class="fn">box</span>(<span class="nm">10</span>, <span class="nm">10</span>, <span class="nm">100</span>, <span class="nm">50</span>, white)   <span class="cm"># a frame around it</span></code></pre>
+  </div>
+  <div class="entry" data-k="circle ring disc">
+    <h3><span class="sig">circle(x, y, r, colour)</span> &nbsp;and&nbsp; <span class="sig">ring(x, y, r, colour)</span></h3>
+    <p><code>circle</code> draws a filled circle with its <b>centre</b> at (x, y) and radius <code>r</code>. <code>ring</code> draws just the outline.</p>
+  </div>
+  <div class="entry" data-k="line draw">
+    <h3><span class="sig">line(x1, y1, x2, y2, colour)</span></h3>
+    <p>Draws a straight 1-pixel line from the first point to the second.</p>
+  </div>
+  <div class="entry" data-k="pixel dot point">
+    <h3><span class="sig">pixel(x, y, colour)</span></h3>
+    <p>Sets one single pixel. Good for plotting graphs and sand-style effects.</p>
+  </div>
+  <div class="entry" data-k="text write words font size">
+    <h3><span class="sig">text(x, y, words, colour, size)</span></h3>
+    <p>Writes text with its top-left corner at (x, y). <code>colour</code> (default black) and <code>size</code> (default 1) are optional. The font is 8 pixels wide and 16 tall at size 1; size 2 doubles it, and so on up to 16. Anything that isn't text (a number, a list) is turned into text first. A line break in the text (write <code>"\n"</code>) starts a new row of text underneath, so <code>text(10, 10, "one\ntwo")</code> draws two lines.</p>
+<pre><code><span class="fn">text</span>(<span class="nm">10</span>, <span class="nm">10</span>, <span class="st">"Score: "</span> + score)              <span class="cm"># small, black</span>
+<span class="fn">text</span>(<span class="nm">10</span>, <span class="nm">40</span>, <span class="st">"GAME OVER"</span>, red, <span class="nm">3</span>)            <span class="cm"># big, red</span></code></pre>
+  </div>
+  <div class="entry" data-k="textwidth center align">
+    <h3><span class="sig">textwidth(words)</span> &nbsp;<span class="sig">textwidth(words, size)</span></h3>
+    <p>Gives how many pixels wide the text will be, so you can centre it: <code>text((width() - textwidth(s, 2)) / 2, 100, s, black, 2)</code>. It is 8 pixels per character times the size.</p>
+  </div>
+  <div class="entry" data-k="rgb colour color mix">
+    <h3><span class="sig">rgb(red, green, blue)</span></h3>
+    <p>Makes a colour from three amounts, each 0 to 255 (smaller or larger values are held to that range). <code>rgb(255, 128, 0)</code> is orange. Colours are plain numbers (0xRRGGBB), so you can store them in variables and lists.</p>
+  </div>
+</section>
+
+<section id="colours">
+  <h2>Colours</h2>
+  <p class="lead">These names work anywhere a colour is expected.</p>
+  <table>
+    <tr><th>Name</th><th>Value</th><th>Name</th><th>Value</th><th>Name</th><th>Value</th></tr>
+    <tr>
+      <td><span class="sw" style="background:#000"></span><code>black</code></td><td>#000000</td>
+      <td><span class="sw" style="background:#fff"></span><code>white</code></td><td>#FFFFFF</td>
+      <td><span class="sw" style="background:#808080"></span><code>gray</code></td><td>#808080</td></tr>
+    <tr>
+      <td><span class="sw" style="background:#c8c8c8"></span><code>lightgray</code></td><td>#C8C8C8</td>
+      <td><span class="sw" style="background:#404040"></span><code>darkgray</code></td><td>#404040</td>
+      <td><span class="sw" style="background:#e53935"></span><code>red</code></td><td>#E53935</td></tr>
+    <tr>
+      <td><span class="sw" style="background:#fb8c00"></span><code>orange</code></td><td>#FB8C00</td>
+      <td><span class="sw" style="background:#fdd835"></span><code>yellow</code></td><td>#FDD835</td>
+      <td><span class="sw" style="background:#43a047"></span><code>green</code></td><td>#43A047</td></tr>
+    <tr>
+      <td><span class="sw" style="background:#9ccc65"></span><code>lime</code></td><td>#9CCC65</td>
+      <td><span class="sw" style="background:#1e88e5"></span><code>blue</code></td><td>#1E88E5</td>
+      <td><span class="sw" style="background:#1a237e"></span><code>navy</code></td><td>#1A237E</td></tr>
+    <tr>
+      <td><span class="sw" style="background:#00bcd4"></span><code>cyan</code></td><td>#00BCD4</td>
+      <td><span class="sw" style="background:#00897b"></span><code>teal</code></td><td>#00897B</td>
+      <td><span class="sw" style="background:#8e24aa"></span><code>purple</code></td><td>#8E24AA</td></tr>
+    <tr>
+      <td><span class="sw" style="background:#ec407a"></span><code>pink</code></td><td>#EC407A</td>
+      <td><span class="sw" style="background:#6d4c41"></span><code>brown</code></td><td>#6D4C41</td>
+      <td colspan="2"></td></tr>
+  </table>
+</section>
+
+<section id="maths">
+  <h2>Maths</h2>
+  <div class="entry" data-k="random dice">
+    <h3><span class="sig">random()</span> &nbsp;<span class="sig">random(n)</span> &nbsp;<span class="sig">random(a, b)</span></h3>
+    <ul>
+      <li><code>random()</code>: a decimal number from 0 up to (but not including) 1.</li>
+      <li><code>random(6)</code>: a <b>whole</b> number from 1 to 6, each equally likely. A dice roll.</li>
+      <li><code>random(10, 20)</code>: a whole number from 10 to 20, both included. If you give them the wrong way round, it still works.</li>
+    </ul>
+  </div>
+  <div class="entry" data-k="int round abs floor">
+    <h3><span class="sig">int(x)</span>, <span class="sig">round(x)</span>, <span class="sig">abs(x)</span></h3>
+    <ul>
+      <li><code>int(x)</code>: drops the decimals, towards zero. <code>int(3.9)</code> is 3 and <code>int(-3.9)</code> is -3.</li>
+      <li><code>round(x)</code>: the nearest whole number; halves go up. <code>round(2.5)</code> is 3, and <code>round(-2.5)</code> is -2.</li>
+      <li><code>abs(x)</code>: how big, ignoring the sign. <code>abs(-5)</code> is 5.</li>
+    </ul>
+  </div>
+  <div class="entry" data-k="min max biggest smallest">
+    <h3><span class="sig">min(a, b, ...)</span> and <span class="sig">max(a, b, ...)</span></h3>
+    <p>The smallest or biggest of two or more numbers, or of one list of numbers: <code>max([3, 9, 4])</code> is 9. The max of an empty list is <code>nil</code>.</p>
+  </div>
+  <div class="entry" data-k="sqrt sin cos trig square root">
+    <h3><span class="sig">sqrt(x)</span>, <span class="sig">sin(degrees)</span>, <span class="sig">cos(degrees)</span></h3>
+    <p><code>sqrt</code> is the square root (a negative number is an error). <code>sin</code> and <code>cos</code> take an angle in <b>degrees</b>, not radians: <code>sin(90)</code> is 1 and <code>cos(180)</code> is -1. Together they place things on a circle:</p>
+<pre><code>x = cx + <span class="fn">cos</span>(angle) * radius
+y = cy + <span class="fn">sin</span>(angle) * radius</code></pre>
+  </div>
+  <div class="entry" data-k="num str number text convert">
+    <h3><span class="sig">num(x)</span> and <span class="sig">str(x)</span></h3>
+    <ul>
+      <li><code>num("12.5")</code> turns text into a number (spaces around it are fine, and a leading + or - too). If the text isn't a number, you get <code>nil</code>, so check with <code>if n == nil then</code>. A number stays a number.</li>
+      <li><code>str(x)</code> turns anything into text, the same text that <code>print</code> shows. <code>str([1, 2])</code> is <code>"[1, 2]"</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="text">
+  <h2>Text</h2>
+  <div class="entry" data-k="len length size count">
+    <h3><span class="sig">len(x)</span></h3>
+    <p>How many characters in text, or how many items in a list. Anything else is an error.</p>
+  </div>
+  <div class="entry" data-k="upper lower case capital">
+    <h3><span class="sig">upper(t)</span> and <span class="sig">lower(t)</span></h3>
+    <p>A copy of the text in CAPITALS or in small letters (English letters only). The original is unchanged.</p>
+  </div>
+  <div class="entry" data-k="slice substring part cut">
+    <h3><span class="sig">slice(x, from)</span> &nbsp;<span class="sig">slice(x, from, to)</span></h3>
+    <p>A piece of a text or a list, starting at position <code>from</code> and stopping just <b>before</b> <code>to</code> (leave <code>to</code> out for "to the end"). Negative positions count from the end, and too-large ones are held to the edge. Gives a new text or list.</p>
+<pre><code><span class="fn">slice</span>(<span class="st">"HorizonOS"</span>, <span class="nm">0</span>, <span class="nm">7</span>)     <span class="cm"># "Horizon"</span>
+<span class="fn">slice</span>(<span class="st">"HorizonOS"</span>, -<span class="nm">2</span>)       <span class="cm"># "OS"</span>
+<span class="fn">slice</span>([<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>], <span class="nm">1</span>, <span class="nm">3</span>)    <span class="cm"># [2, 3]</span></code></pre>
+  </div>
+  <div class="entry" data-k="find contains search">
+    <h3><span class="sig">find(x, what)</span> and <span class="sig">contains(x, what)</span></h3>
+    <p>Look inside a text (for smaller text) or a list (for an item). <code>find</code> gives the position of the first match, or <b>-1</b> if there is none. <code>contains</code> gives true or false.</p>
+<pre><code><span class="fn">find</span>(<span class="st">"banana"</span>, <span class="st">"nan"</span>)         <span class="cm"># 2</span>
+<span class="fn">contains</span>([<span class="nm">5</span>, <span class="nm">6</span>], <span class="nm">6</span>)         <span class="cm"># true</span></code></pre>
+  </div>
+  <div class="entry" data-k="split words separate">
+    <h3><span class="sig">split(text)</span> &nbsp;<span class="sig">split(text, separator)</span></h3>
+    <p>Cuts text into a list of pieces. With no separator it splits at spaces and line breaks and ignores extra ones: <code>split("a  b c")</code> is <code>["a", "b", "c"]</code>. With a separator it splits at every one and keeps empty pieces: <code>split("1,2,,3", ",")</code> is <code>["1", "2", "", "3"]</code>.</p>
+  </div>
+  <div class="entry" data-k="join glue combine">
+    <h3><span class="sig">join(list)</span> &nbsp;<span class="sig">join(list, separator)</span></h3>
+    <p>The opposite of split: glues a list into one text, putting the separator (text) between items. Items that aren't text are turned into text.</p>
+<pre><code><span class="fn">join</span>([<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="nm">3</span>], <span class="st">", "</span>)     <span class="cm"># "a, b, 3"</span></code></pre>
+  </div>
+  <div class="entry" data-k="print output console debug">
+    <h3><span class="sig">print(a, b, ...)</span></h3>
+    <p>Shows its inputs as one line in the output panel of Serenity Studio (separated by spaces). Text shows without quotes; numbers, lists and so on show as text. Great for finding out what a variable holds. Apps run outside Studio don't show a panel, so don't rely on it for your app's screen. Use <code>text</code> for that.</p>
+  </div>
+</section>
+
+<section id="lists">
+  <h2>Lists</h2>
+  <p class="lead">Lists change <b>in place</b>: if two variables point to the same list, a change through one shows in the other.</p>
+  <div class="entry" data-k="list make create array">
+    <h3><span class="sig">[a, b, c]</span> and <span class="sig">list(n)</span>, <span class="sig">list(n, value)</span></h3>
+    <p>Square brackets make a list. <code>list(5)</code> makes a list of five zeros; <code>list(5, "-")</code> makes five copies of <code>"-"</code>. The size can be 0 to 4,000,000. Handy for grids: <code>list(width * height, 0)</code>.</p>
+  </div>
+  <div class="entry" data-k="push add append">
+    <h3><span class="sig">push(list, item)</span></h3>
+    <p>Adds an item at the end.</p>
+  </div>
+  <div class="entry" data-k="pop remove last">
+    <h3><span class="sig">pop(list)</span></h3>
+    <p>Takes the last item out and gives it back. An empty list gives <code>nil</code> (not an error).</p>
+  </div>
+  <div class="entry" data-k="insert add middle">
+    <h3><span class="sig">insert(list, position, item)</span></h3>
+    <p>Puts an item in at a position and shifts the later ones along. A position below 0 means the start; above the length means the end.</p>
+  </div>
+  <div class="entry" data-k="remove delete take">
+    <h3><span class="sig">remove(list)</span> &nbsp;<span class="sig">remove(list, position)</span></h3>
+    <p>Takes the item at the position out (the last one if you leave the position off), shifts the rest down and gives the item back. Negative positions count from the end. Removing from an empty list is an error.</p>
+  </div>
+  <div class="entry" data-k="len size count">
+    <h3><span class="sig">len(list)</span>, <span class="sig">contains</span>, <span class="sig">find</span>, <span class="sig">join</span>, <span class="sig">slice</span>, <span class="sig">min</span>, <span class="sig">max</span></h3>
+    <p>These work on lists too; they're described under <a href="#text">Text</a> and <a href="#maths">Maths</a>.</p>
+  </div>
+<pre><code><span class="kw">var</span> snake = [[<span class="nm">5</span>, <span class="nm">5</span>], [<span class="nm">4</span>, <span class="nm">5</span>]]      <span class="cm"># a list of [x, y] pairs</span>
+<span class="fn">insert</span>(snake, <span class="nm">0</span>, [<span class="nm">6</span>, <span class="nm">5</span>])          <span class="cm"># new head</span>
+<span class="fn">pop</span>(snake)                          <span class="cm"># drop the tail</span>
+<span class="kw">for</span> part <span class="kw">in</span> snake
+    <span class="fn">rect</span>(part[<span class="nm">0</span>] * <span class="nm">20</span>, part[<span class="nm">1</span>] * <span class="nm">20</span>, <span class="nm">20</span>, <span class="nm">20</span>, green)
+<span class="kw">end</span></code></pre>
+</section>
+
+<section id="time">
+  <h2>Time and input</h2>
+  <div class="entry" data-k="time milliseconds timer clock">
+    <h3><span class="sig">time()</span></h3>
+    <p>A clock in milliseconds that counts up while the computer is on. Subtract two readings to measure how long something took: <code>var start = time()</code> ... <code>time() - start</code>.</p>
+  </div>
+  <div class="entry" data-k="hour minute second day month year date">
+    <h3><span class="sig">hour()</span>, <span class="sig">minute()</span>, <span class="sig">second()</span>, <span class="sig">day()</span>, <span class="sig">month()</span>, <span class="sig">year()</span></h3>
+    <p>The real date and time from the computer's clock: hour 0 to 23, minute and second 0 to 59, month 1 to 12, year like 2026. This is how the Clock example moves its hands.</p>
+  </div>
+  <div class="entry" data-k="mousex mousey mousedown mouse pointer">
+    <h3><span class="sig">mousex()</span>, <span class="sig">mousey()</span>, <span class="sig">mousedown()</span></h3>
+    <p>Where the mouse is right now (in window pixels), and whether the button is held (true or false). Use these inside <code>on tick</code> to follow the mouse smoothly instead of waiting for <code>on move</code>.</p>
+  </div>
+</section>
+
+<section id="saving">
+  <h2>Saving, sound and more</h2>
+  <div class="entry" data-k="save load store storage file highscore">
+    <h3><span class="sig">save(name, value)</span> and <span class="sig">load(name)</span></h3>
+    <p>Keep something between runs, like a high score. <code>save("best", 120)</code> stores the value as text under the name and gives back true if it worked. <code>load("best")</code> gives back that <b>text</b> (use <code>num(...)</code> to get a number), or <code>nil</code> if nothing was saved yet. The names belong to your app.</p>
+<pre><code><span class="kw">var</span> best = <span class="fn">num</span>(<span class="fn">load</span>(<span class="st">"best"</span>))
+<span class="kw">if</span> best == <span class="kw">nil</span> <span class="kw">then</span> best = <span class="nm">0</span> <span class="kw">end</span>
+
+<span class="kw">func</span> game_over()
+    <span class="kw">if</span> score &gt; best <span class="kw">then</span>
+        best = score
+        <span class="fn">save</span>(<span class="st">"best"</span>, best)
+    <span class="kw">end</span>
+<span class="kw">end</span></code></pre>
+    <div class="note">In Serenity Studio for Windows, saved data lives on the RAM disk of the little openHorizon that runs your app, so it is kept until Studio closes. On HorizonOS it is kept for real.</div>
+  </div>
+  <div class="entry" data-k="beep sound tone note">
+    <h3><span class="sig">beep(pitch)</span> &nbsp;<span class="sig">beep(pitch, ms)</span></h3>
+    <p>Plays a tone. <code>pitch</code> is in hertz (20 to 20,000; 440 is the note A). <code>ms</code> is how long, in milliseconds (default 150, at most 5,000). Out-of-range values are quietly ignored.</p>
+  </div>
+</section>
+
+<section id="errors">
+  <h2>Errors and limits</h2>
+  <p class="lead">Serenity tries to tell you what went wrong in plain words, with a line number.</p>
+  <div class="entry">
+    <h3>Two kinds of error</h3>
+    <ul>
+      <li><b>Before it runs</b> (can't understand a line): <i>line 4: I expected the end of the line</i>, <i>I expected ( after the func's name</i>, <i>I don't know what 'scroe' is (make it first with var)</i>. The app doesn't start.</li>
+      <li><b>While it runs</b>: <i>I can't use - on text</i>, <i>position 5 is outside the list or text (it has 3)</i>, <i>this func takes 2 inputs, but got 1</i>, <i>I can't divide by zero</i>. The app stops, and Studio highlights the line.</li>
+    </ul>
+  </div>
+  <div class="entry">
+    <h3>Limits</h3>
+    <table>
+      <tr><td>Time per event</td><td>About 4 seconds (or 40 million statements) before it counts as stuck</td></tr>
+      <tr><td>Funcs inside each other</td><td>200 deep</td></tr>
+      <tr><td>Memory for text and lists</td><td>Up to 48 MB; unused ones are cleaned up automatically</td></tr>
+      <tr><td>Window size</td><td>40&times;30 to 1600&times;1200 pixels</td></tr>
+      <tr><td>Text size in <code>text()</code></td><td>1 to 16</td></tr>
+      <tr><td>Repeated text</td><td>16 million characters at most</td></tr>
+      <tr><td>Title length</td><td>63 characters</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="examples">
+  <h2>Examples</h2>
+  <p class="lead">Serenity Studio comes with five examples (Hello, Bouncing Ball, Clock, Paint and Snake) in its Examples menu, and as <a href="https://github.com/NumberizeGaming/SerenityStudio/tree/main/examples">.ser files</a>. Here is one, explained.</p>
+<pre><code><span class="cm"># A ball that bounces off the edges.</span>
+<span class="fn">window</span>(<span class="st">"Bouncing Ball"</span>, <span class="nm">480</span>, <span class="nm">320</span>)
+<span class="kw">var</span> x = <span class="nm">100</span>
+<span class="kw">var</span> y = <span class="nm">60</span>
+<span class="kw">var</span> dx = <span class="nm">4</span>
+<span class="kw">var</span> dy = <span class="nm">3</span>
+<span class="kw">var</span> r = <span class="nm">18</span>
+<span class="kw">var</span> bounces = <span class="nm">0</span>
+
+<span class="kw">on</span> tick
+    x = x + dx
+    y = y + dy
+    <span class="kw">if</span> x &lt; r <span class="kw">or</span> x &gt; <span class="fn">width</span>() - r <span class="kw">then</span>
+        dx = -dx
+        bounces = bounces + <span class="nm">1</span>
+        <span class="fn">beep</span>(<span class="nm">600</span>, <span class="nm">30</span>)
+    <span class="kw">end</span>
+    <span class="kw">if</span> y &lt; r <span class="kw">or</span> y &gt; <span class="fn">height</span>() - r <span class="kw">then</span>
+        dy = -dy
+        bounces = bounces + <span class="nm">1</span>
+        <span class="fn">beep</span>(<span class="nm">500</span>, <span class="nm">30</span>)
+    <span class="kw">end</span>
+<span class="kw">end</span>
+
+<span class="kw">on</span> draw
+    <span class="fn">clear</span>(navy)
+    <span class="fn">circle</span>(x, y, r, orange)
+    <span class="fn">text</span>(<span class="nm">10</span>, <span class="nm">10</span>, <span class="st">"Bounces: "</span> + bounces, white)
+<span class="kw">end</span></code></pre>
+  <div class="entry">
+    <ul>
+      <li><code>x</code>, <code>y</code> are the ball's position; <code>dx</code>, <code>dy</code> how far it moves each tick; <code>r</code> its radius.</li>
+      <li><code>on tick</code> runs 30 times a second: add the speed to the position, so the ball moves.</li>
+      <li><code>x &lt; r or x &gt; width() - r</code>: the ball touches the left or right wall. Then <code>dx = -dx</code> flips the direction, and the beep plays.</li>
+      <li>The same for the top and bottom with <code>y</code> and <code>height()</code>.</li>
+      <li><code>on draw</code> paints the sea, the ball, and the counter. It runs after every tick, so the ball looks animated.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="studio">
+  <h2>Using Serenity Studio</h2>
+  <div class="shots">
+    <img src="screenshots/studio.png" alt="Serenity Studio editor">
+    <img src="screenshots/studio-run.png" alt="A Serenity app running in Studio">
+  </div>
+  <div class="entry">
+    <h3>Where to get it</h3>
+    <ul>
+      <li><b>HorizonOS 2.0 and later:</b> Serenity Studio is built in. Open it from the Start menu; Run starts your app directly on the system.</li>
+      <li><b>Windows:</b> <a href="https://github.com/NumberizeGaming/SerenityStudio/releases/latest">download SerenityStudio.exe</a>. One 32-bit program, nothing to install. Run opens your app in a window of a small openHorizon that runs inside it.</li>
+    </ul>
+  </div>
+  <div class="entry">
+    <h3>Keys</h3>
+    <table>
+      <tr><th>Key</th><th>What it does</th></tr>
+      <tr><td>F5 or Ctrl+R</td><td>Run your app</td></tr>
+      <tr><td>Esc</td><td>Stop the running app</td></tr>
+      <tr><td>Ctrl+N, Ctrl+O, Ctrl+S</td><td>New, open, save</td></tr>
+      <tr><td>F1</td><td>The language guide</td></tr>
+      <tr><td>Tab</td><td>Four spaces</td></tr>
+    </table>
+    <p>Pressing Enter keeps the line's indent, and adds one step after a line that opens a block (<code>on</code>, <code>func</code>, <code>if ... then</code>, <code>for</code>, <code>while</code>, <code>repeat</code>, <code>else</code>). Keywords, built-in funcs and colour names are coloured so you can spot typos.</p>
+  </div>
+  <div class="entry">
+    <h3>Turning your app into a .hzapp</h3>
+    <p><b>Export app</b> makes a <code>.hzapp</code> file. Copy it to HorizonOS 2.0 or later and double-click it in Files. From a command line: <code>SerenityStudio.exe --export app.ser App.hzapp "App name"</code>.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  Serenity is free software under the MIT licence, like <a href="https://numberizegaming.github.io/openHorizon/">openHorizon</a>.
+  <a href="https://github.com/NumberizeGaming/SerenityStudio">Serenity Studio on GitHub</a> &middot; <a href="https://github.com/NumberizeGaming/HorizonOS">HorizonOS</a>
+</footer>
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var entries = document.querySelectorAll('.entry');
+  function norm(s) { return (s || '').toLowerCase(); }
+  q.addEventListener('input', function () {
+    var t = norm(q.value).trim();
+    entries.forEach(function (e) {
+      var hit = !t || norm(e.textContent).indexOf(t) >= 0 || norm(e.getAttribute('data-k')).indexOf(t) >= 0;
+      e.classList.toggle('hide', !hit);
+    });
+    document.querySelectorAll('main section').forEach(function (s) {
+      var any = s.querySelectorAll('.entry:not(.hide)').length > 0 || !t || !s.querySelector('.entry');
+      s.classList.toggle('hide', !any);
+    });
+  });
+})();
+</script>
+</body>
+</html>
